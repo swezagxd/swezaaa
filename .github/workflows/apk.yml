@@ -1,0 +1,22 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config
+          cp -r /root/.config/godot ~/.config/
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          unzip -q SwezaGodot.zip
+          cd SwezaGodot
+          godot --headless --import || true
+          godot --headless --export-debug Android ../SwezaGame.apk
+          test -f ../SwezaGame.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SwezaGame-apk
+          path: SwezaGame.apk
